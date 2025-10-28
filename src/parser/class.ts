@@ -93,17 +93,19 @@ const getArrowhead = (type: RELATION_TYPE_VALUES) => {
 };
 
 const parseClasses = (
-  classes: { [key: string]: ClassNode },
+  classes: Map<string, ClassNode>,
   containerEl: Element
 ) => {
   const nodes: Container[] = [];
   const lines: Line[] = [];
   const text: Text[] = [];
 
-  Object.values(classes).forEach((classNode) => {
+  classes.forEach((classNode) => {
+    debugger;
     const { domId, id: classId } = classNode;
+
     const groupId = nanoid();
-    const domNode = containerEl.querySelector(`[data-id=${classId}]`);
+    const domNode = containerEl.querySelector(`[id="${domId}"]`);
     if (!domNode) {
       throw Error(`DOM Node with id ${domId} not found`);
     }
@@ -416,7 +418,6 @@ export const parseMermaidClassDiagram = (
   diagram: Diagram,
   containerEl: Element
 ): Class => {
-  diagram.parse();
   //@ts-ignore
   const mermaidParser = diagram.parser.yy;
   const direction = mermaidParser.getDirection();
@@ -429,7 +430,7 @@ export const parseMermaidClassDiagram = (
   const namespaces: NamespaceNode[] = mermaidParser.getNamespaces();
 
   const classes = mermaidParser.getClasses();
-  if (Object.keys(classes).length) {
+  if (classes.size) {
     const classData = parseClasses(classes, containerEl);
     nodes.push(classData.nodes);
     lines.push(...classData.lines);

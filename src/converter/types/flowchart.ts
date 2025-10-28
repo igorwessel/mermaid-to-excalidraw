@@ -105,7 +105,8 @@ export const FlowchartToExcalidrawSkeletonConverter = new GraphConverter({
     });
 
     // Vertices
-    Object.values(graph.vertices).forEach((vertex) => {
+    //@ts-ignore
+    graph.vertices.forEach((vertex) => {
       if (!vertex) {
         return;
       }

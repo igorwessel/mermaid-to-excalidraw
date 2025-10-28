@@ -122,10 +122,12 @@ const attachSequenceNumberToArrow = (
   arrow: Arrow
 ) => {
   const showSequenceNumber =
-    !!node.nextElementSibling?.classList.contains("sequenceNumber");
+    node.nextElementSibling?.nextElementSibling?.classList.contains(
+      "sequenceNumber"
+    );
 
   if (showSequenceNumber) {
-    const text = node.nextElementSibling?.textContent;
+    const text = node.nextElementSibling?.nextElementSibling?.textContent;
     if (!text) {
       throw new Error("sequence number not present");
     }
@@ -218,7 +220,7 @@ const parseActor = (actors: { [key: string]: Actor }, containerEl: Element) => {
 
   const nodes: Array<Node[]> = [];
   const lines: Array<Line> = [];
-  Object.values(actors).forEach((actor, index) => {
+  actors.forEach((actor) => {
     const topRootNode = actorTopNodes.find(
       (actorNode) => actorNode.getAttribute("name") === actor.name
     ) as SVGRectElement;
@@ -284,9 +286,11 @@ const parseActor = (actors: { [key: string]: Actor }, containerEl: Element) => {
       nodes.push(bottomNodeElement);
 
       // Get the line connecting the top and bottom nodes. As per the DOM, the line is rendered as sibling of the actor root element
-      const lineNode = topRootNode.previousElementSibling as SVGLineElement;
+      const lineNode = document.querySelector<SVGLineElement>(
+        `line[id*="actor${actor.actorCnt}"]`
+      );
 
-      if (lineNode?.tagName !== "line") {
+      if (!lineNode) {
         throw "Line not found";
       }
       const startX = Number(lineNode.getAttribute("x1"));
@@ -412,9 +416,7 @@ const parseLoops = (messages: Message[], containerEl: Element) => {
   loopTextNodes.forEach((node) => {
     const text = node.textContent || "";
     const textElement = createTextSkeletonFromSVG(node, text);
-    // The text is rendered between [ ] in DOM hence getting the text excluding the [ ]
-    const rawText = text.match(/\[(.*?)\]/)?.[1] || "";
-    const isCritical = criticalMessages.includes(rawText);
+    const isCritical = criticalMessages.includes(text);
     // For critical label the coordinates are not accurate in mermaid as there is
     // no padding left hence shifting the text next to critical label by 16px (font size)
     if (isCritical) {
@@ -467,15 +469,15 @@ export const parseMermaidSequenceDiagram = (
   diagram: Diagram,
   containerEl: Element
 ): Sequence => {
-  diagram.parse();
-
   // Get mermaid parsed data from parser shared variable `yy`
   //@ts-ignore
   const mermaidParser = diagram.parser.yy;
   const nodes: Array<Node[]> = [];
+
   const groups = mermaidParser.getBoxes();
   const bgHightlights = computeHighlights(containerEl);
   const actorData = mermaidParser.getActors();
+
   const { nodes: actors, lines } = parseActor(actorData, containerEl);
   const messages = mermaidParser.getMessages();
   const arrows = computeArrows(messages, containerEl);

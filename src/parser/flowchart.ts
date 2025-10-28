@@ -141,15 +141,9 @@ const parseVertex = (data: any, containerEl: Element): Vertex | undefined => {
   };
 };
 
-const parseEdge = (
-  data: any,
-  edgeIndex: number,
-  containerEl: Element
-): Edge => {
+const parseEdge = (data: any, containerEl: Element): Edge => {
   // Find edge element
-  const edge = containerEl.querySelector<SVGPathElement>(
-    `[id*="L-${data.start}-${data.end}-${edgeIndex}"]`
-  );
+  const edge = containerEl.querySelector<SVGPathElement>(`[id*="${data.id}"]`);
 
   if (!edge) {
     throw new Error("Edge element not found");
@@ -173,38 +167,34 @@ export const parseMermaidFlowChartDiagram = (
   diagram: Diagram,
   containerEl: Element
 ): Flowchart => {
+  const diagramParser = diagram.getParser();
   // This does some cleanup and initialization making sure
   // diagram is parsed correctly. Useful when multiple diagrams are
   // parsed together one after another, eg in playground
   // https://github.com/mermaid-js/mermaid/blob/e561cbd3be2a93b8bedfa4839484966faad92ccf/packages/mermaid/src/Diagram.ts#L43
-  diagram.parse();
+  // diagramParser.parse(diagram.text);
 
   // Get mermaid parsed data from parser shared variable `yy`
   //@ts-ignore
-  const mermaidParser = diagram.parser.yy;
+  const mermaidParser = diagramParser.parser?.yy;
+
+  //@ts-ignore
   const vertices = mermaidParser.getVertices();
-  Object.keys(vertices).forEach((id) => {
-    vertices[id] = parseVertex(vertices[id], containerEl);
+  vertices.forEach((vertice, key) => {
+    vertices.set(key, parseVertex(vertice, containerEl));
   });
 
-  // Track the count of edges based on the edge id
-  const edgeCountMap = new Map<string, number>();
+  //@ts-ignore
   const edges = mermaidParser
+    //@ts-ignore
     .getEdges()
-    .filter((edge: any) => {
-      // Sometimes mermaid parser returns edges which are not present in the DOM hence this is a safety check to only consider edges present in the DOM, issue - https://github.com/mermaid-js/mermaid/issues/5516
-      return containerEl.querySelector(`[id*="L-${edge.start}-${edge.end}"]`);
-    })
     .map((data: any) => {
-      const edgeId = `${data.start}-${data.end}`;
-
-      const count = edgeCountMap.get(edgeId) || 0;
-      edgeCountMap.set(edgeId, count + 1);
-
-      return parseEdge(data, count, containerEl);
+      return parseEdge(data, containerEl);
     });
 
+  //@ts-ignore
   const subGraphs = mermaidParser
+    //@ts-ignore
     .getSubGraphs()
     .map((data: any) => parseSubGraph(data, containerEl));
 

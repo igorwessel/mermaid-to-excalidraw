@@ -1,3 +1,5 @@
+import { MermaidConfig } from "mermaid";
+
 export const DEFAULT_FONT_SIZE = 20;
 
 export const SVG_TO_SHAPE_MAPPER: { [key: string]: "rectangle" | "ellipse" } = {
@@ -5,7 +7,7 @@ export const SVG_TO_SHAPE_MAPPER: { [key: string]: "rectangle" | "ellipse" } = {
   circle: "ellipse",
 };
 
-export const MERMAID_CONFIG = {
+export const MERMAID_CONFIG: MermaidConfig = {
   startOnLoad: false,
   flowchart: { curve: "linear" },
   themeVariables: {

@@ -66,6 +66,7 @@ export const parseMermaid = async (
   svgContainer.id = "mermaid-diagram";
   document.body.appendChild(svgContainer);
   let data;
+
   switch (diagram.type) {
     case "flowchart-v2": {
       data = parseMermaidFlowChartDiagram(diagram, svgContainer);
@@ -84,7 +85,7 @@ export const parseMermaid = async (
       break;
     }
 
-    case "classDiagram": {
+    case "class": {
       data = parseMermaidClassDiagram(diagram, svgContainer);
       break;
     }
